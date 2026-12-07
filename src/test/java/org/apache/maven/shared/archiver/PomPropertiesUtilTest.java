@@ -22,6 +22,7 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.List;
 import java.util.Properties;
 
@@ -114,5 +115,30 @@ class PomPropertiesUtilTest {
         assertEquals("xkey=\\ value with whitespace at beginning", contents.get(5));
         assertEquals("ykey=\\tvalue with tab at beginning", contents.get(6));
         assertEquals("zkey=value with \\\\ not at end of line", contents.get(7));
+    }
+
+    @Test
+    void leavesUnchangedFileUntouched() throws Exception {
+        Path pomPropertiesFile = tempDirectory.resolve("bar.properties");
+        util.createPomProperties("org.foo", "bar", "2.1.5", new JarArchiver(), null, pomPropertiesFile);
+        FileTime old = FileTime.fromMillis(0);
+        Files.setLastModifiedTime(pomPropertiesFile, old);
+
+        util.createPomProperties("org.foo", "bar", "2.1.5", new JarArchiver(), null, pomPropertiesFile);
+
+        assertEquals(old, Files.getLastModifiedTime(pomPropertiesFile));
+    }
+
+    @Test
+    void rewritesChangedFile() throws Exception {
+        Path pomPropertiesFile = tempDirectory.resolve("bar.properties");
+        util.createPomProperties("org.foo", "bar", "2.1.5", new JarArchiver(), null, pomPropertiesFile);
+        FileTime old = FileTime.fromMillis(0);
+        Files.setLastModifiedTime(pomPropertiesFile, old);
+
+        util.createPomProperties("org.foo", "bar", "2.1.6", new JarArchiver(), null, pomPropertiesFile);
+
+        assertThat(Files.getLastModifiedTime(pomPropertiesFile)).isNotEqualTo(old);
+        assertThat(pomPropertiesFile).content(StandardCharsets.ISO_8859_1).contains("version=2.1.6");
     }
 }

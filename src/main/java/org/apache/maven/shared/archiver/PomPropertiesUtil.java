@@ -21,16 +21,15 @@ package org.apache.maven.shared.archiver;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Properties;
 import java.util.stream.Collectors;
 
 import org.apache.maven.api.Project;
 import org.codehaus.plexus.archiver.Archiver;
-import org.codehaus.plexus.util.io.CachingWriter;
 
 /**
  * This class is responsible for creating the <code>pom.properties</code> file
@@ -65,8 +64,10 @@ public class PomPropertiesUtil {
                 .filter(line -> !line.startsWith("#"))
                 .sorted()
                 .collect(Collectors.joining("\n", "", "\n")); // system independent new line
-        try (Writer writer = new CachingWriter(outputFile, StandardCharsets.ISO_8859_1)) {
-            writer.write(output);
+        // Leave an unchanged file alone, so its timestamp stays the same.
+        byte[] content = output.getBytes(StandardCharsets.ISO_8859_1);
+        if (!Files.isRegularFile(outputFile) || !Arrays.equals(Files.readAllBytes(outputFile), content)) {
+            Files.write(outputFile, content);
         }
     }
 
