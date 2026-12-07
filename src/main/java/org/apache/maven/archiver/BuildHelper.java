@@ -18,13 +18,13 @@
  */
 package org.apache.maven.archiver;
 
+import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Map;
 
 import org.apache.maven.model.Plugin;
 import org.apache.maven.model.PluginContainer;
 import org.apache.maven.project.MavenProject;
-import org.codehaus.plexus.util.xml.Xpp3Dom;
 
 /**
  * Helper to detect info about build info in a MavenProject, as configured in plugins.
@@ -117,17 +117,27 @@ public class BuildHelper {
     }
 
     private static String getPluginParameter(Plugin plugin, String parameter) {
-        if (plugin != null) {
-            Xpp3Dom pluginConf = (Xpp3Dom) plugin.getConfiguration();
-
-            if (pluginConf != null) {
-                Xpp3Dom target = pluginConf.getChild(parameter);
-
-                if (target != null) {
-                    return target.getValue();
-                }
-            }
+        if (plugin == null) {
+            return null;
         }
-        return null;
+        // Maven core supplies the configuration as Xpp3Dom, whose class lives in plexus-utils 3 or plexus-xml
+        // depending on the Maven version, so it is read through its public methods instead of a compile-time type.
+        Object child = invoke(plugin.getConfiguration(), "getChild", parameter);
+        Object value = invoke(child, "getValue");
+        return value instanceof String ? (String) value : null;
+    }
+
+    private static Object invoke(Object target, String name, Object... args) {
+        if (target == null) {
+            return null;
+        }
+        Class<?>[] types = new Class<?>[args.length];
+        Arrays.fill(types, String.class);
+        try {
+            Method method = target.getClass().getMethod(name, types);
+            return method.invoke(target, args);
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
     }
 }
