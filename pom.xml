@@ -56,8 +56,6 @@
 
   <properties>
     <mavenVersion>3.9.16</mavenVersion>
-    <version.plexus-utils>3.6.1</version.plexus-utils>
-    <version.plexus-xml>3.0.2</version.plexus-xml>
     <project.build.outputTimestamp>2025-12-20T18:25:07Z</project.build.outputTimestamp>
   </properties>
 
@@ -96,17 +94,14 @@
       <artifactId>plexus-interpolation</artifactId>
       <version>1.30.1</version>
     </dependency>
-    <dependency>
-      <groupId>org.codehaus.plexus</groupId>
-      <artifactId>plexus-utils</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.codehaus.plexus</groupId>
-      <artifactId>plexus-xml</artifactId>
-    </dependency>
     <!--
       Test dependencies
     -->
+    <dependency>
+      <groupId>org.codehaus.plexus</groupId>
+      <artifactId>plexus-xml</artifactId>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-api</artifactId>
