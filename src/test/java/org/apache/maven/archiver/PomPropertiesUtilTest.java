@@ -58,8 +58,9 @@ class PomPropertiesUtilTest {
     void writesSortedPropertiesWithoutComments() throws IOException {
         create();
 
+        String ls = System.lineSeparator();
         assertThat(new String(Files.readAllBytes(pomProperties.toPath()), StandardCharsets.ISO_8859_1))
-                .isEqualTo("artifactId=demo\ngroupId=org.example\nversion=1.0\n");
+                .isEqualTo("artifactId=demo" + ls + "groupId=org.example" + ls + "version=1.0" + ls);
     }
 
     @Test
@@ -82,7 +83,7 @@ class PomPropertiesUtilTest {
 
         assertThat(Files.getLastModifiedTime(pomProperties.toPath())).isNotEqualTo(OLD);
         assertThat(new String(Files.readAllBytes(pomProperties.toPath()), StandardCharsets.ISO_8859_1))
-                .contains("version=2.0\n");
+                .contains("version=2.0" + System.lineSeparator());
     }
 
     private void create() throws IOException {
