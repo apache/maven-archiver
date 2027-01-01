@@ -52,7 +52,7 @@ public class PomPropertiesUtil {
         if (outputDir != null) {
             Files.createDirectories(outputDir);
         }
-        // For reproducible builds, sort the properties and drop comments.
+        // For reproducible builds, sort the properties and drop comments, but keep platform line separator.
         // The java.util.Properties class doesn't guarantee order so we have
         // to write the file using a Writer.
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -63,7 +63,7 @@ public class PomPropertiesUtil {
                 .lines()
                 .filter(line -> !line.startsWith("#"))
                 .sorted()
-                .collect(Collectors.joining("\n", "", "\n")); // system independent new line
+                .collect(Collectors.joining(System.lineSeparator(), "", System.lineSeparator()));
         // Leave an unchanged file alone, so its timestamp stays the same.
         byte[] content = output.getBytes(StandardCharsets.ISO_8859_1);
         if (!Files.isRegularFile(outputFile) || !Arrays.equals(Files.readAllBytes(outputFile), content)) {
