@@ -60,6 +60,10 @@ class PomPropertiesUtilTest {
         assertEquals("groupId=org.foo", contents.get(1));
         assertEquals("version=2.1.5", contents.get(2));
         assertEquals(3, contents.size());
+
+        String ls = System.lineSeparator();
+        assertThat(new String(Files.readAllBytes(pomPropertiesFile), StandardCharsets.ISO_8859_1))
+                .isEqualTo("artifactId=bar" + ls + "groupId=org.foo" + ls + "version=2.1.5" + ls);
     }
 
     @Test
